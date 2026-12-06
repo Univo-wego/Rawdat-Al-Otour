@@ -128,6 +128,11 @@ body.intro-locked{overflow:hidden}
 @media(max-width:650px){.intro-perfume{width:min(86vw,440px);height:min(86vw,440px);max-width:86vw;max-height:48vh}.intro-copy{top:12%}.intro-bottom{padding:0 8%;font-size:8px}.side-progress{left:7px;gap:6px}.side-progress-line{height:110px}}
 @media(prefers-reduced-motion:reduce){.intro-perfume,.intro-halo,.intro-sparkle{animation:none!important}}
 
+
+
+/* Canvas atomizer simulation: droplets, micro-mist, gravity, drag and evaporation */
+.atomizer-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+.spray-origin,.spray-cone{display:none!important}
 </style>
 </head>
 <body class="intro-locked">
@@ -141,13 +146,14 @@ body.intro-locked{overflow:hidden}
   </div>
   <button class="intro-perfume" id="introPerfume" aria-label="اضغط لإطلاق العطر">
     <span class="intro-halo"></span>
-    <img src="logo.png" alt="عطر روضة العطور">
+    <img src="rawdat-atomizer-bottle.jpg" alt="زجاجة عطر روضة العطور بشعار روضة العطور">
     <span class="intro-sparkle sparkle-one">✦</span>
     <span class="intro-sparkle sparkle-two">✧</span>
     <span class="intro-sparkle sparkle-three">✦</span>
+    <span class="spray-origin" aria-hidden="true"></span><span class="spray-cone" aria-hidden="true"></span>
   </button>
   <div class="intro-bottom"><span>ROWDAT ALOTOUR</span><span>TOUCH TO DISCOVER</span></div>
-  <div class="scent-burst" id="scentBurst" aria-hidden="true"></div>
+  <canvas class="atomizer-canvas" id="atomizerCanvas" aria-hidden="true"></canvas>
 </div>
 <div class="scroll-progress" id="scrollProgress"><span id="scrollProgressFill"></span></div>
 <div class="side-progress" id="sideProgress" aria-hidden="true">
@@ -228,7 +234,7 @@ function closeCart(){ $('#cartOverlay').classList.remove('open');document.body.c
 function openQuick(id){const p=data.products.find(x=>String(x.id)===String(id));if(!p)return;$('#modalContent').innerHTML=`<h2>${esc(p.name)}</h2><p>${esc(p.desc||'اختيار مميز من روضة العطور.')}</p><p style="color:var(--gold2);font:700 1.4rem Amiri">${money(p.price)}</p><p>التصنيف: ${esc(p.category||'مختارات')} · ${Number(p.stock)>0?'متوفر للطلب':'غير متوفر حالياً'}</p><button class="button" data-modal-add="${esc(p.id)}" ${Number(p.stock)<=0?'disabled':''}>أضف إلى السلة</button>`;$('#quickModal').classList.add('open');document.body.classList.add('lock')}
 function addToCart(id){const p=data.products.find(x=>String(x.id)===String(id));if(!p)return;const stock=p.stock==null?99:Number(p.stock);if(stock<=0)return toast('هذا المنتج غير متوفر حالياً');if((cart[id]||0)>=stock)return toast('وصلت للكمية المتاحة');cart[id]=(cart[id]||0)+1;renderCart();toast('تمت إضافة المنتج إلى حقيبتك')}
 function orderMessage(){const rows=cartItems().map((x,i)=>`${i+1}- ${x.p.name} × ${x.qty} = ${money(x.p.price*x.qty)}`).join('\n');return `طلب جديد من ${data.store.name||'روضة العطور'}\n\nالاسم: ${$('#customerName').value.trim()}\nالهاتف: ${$('#customerPhone').value.trim()}\nالعنوان: ${$('#customerAddress').value.trim()}\n\nالمنتجات:\n${rows}\n\nالإجمالي: ${money(total())}\n\nشكراً لثقتكم.`}
-async function init(){try{const r=await fetch('products.json',{cache:'no-store'});if(!r.ok)throw Error();const loaded=await r.json();data={...data,...loaded};}catch(e){toast('تعذر تحميل ملف المنتجات؛ تحقق من وجود products.json بجانب الصفحة.')}
+async function init(){try{const r=await fetch('/api/products',{cache:'no-store'});if(!r.ok)throw Error();const loaded=await r.json();data={...data,...loaded};}catch(e){toast('تعذر تحميل المنتجات حالياً. حاول تحديث الصفحة.')}
  $('#footerWhatsApp').href=`https://wa.me/${String(data.store.whatsapp||'').replace(/\D/g,'')}`;
  renderProducts();renderCart();$('#year').textContent=new Date().getFullYear();
 }
@@ -249,36 +255,96 @@ const hero=$('#heroVisual');hero.addEventListener('pointermove',e=>{if(innerWidt
 hero.addEventListener('pointerleave',()=>hero.querySelector('.hero-logo').style.transform='');
 let revealObserver;function observeReveals(){if(!('IntersectionObserver'in window)){ $$('.reveal,.product-card').forEach(x=>x.classList.add('in','visible'));return}if(!revealObserver)revealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in','visible');revealObserver.unobserve(e.target)}}),{threshold:.12});$$('.reveal,.product-card').forEach(el=>{if(!el.classList.contains('in')&&!el.classList.contains('visible'))revealObserver.observe(el)})}
 
-// Luxury intro: fragrance release, two-second hover, then reveal the storefront.
+
+// Physically-inspired atomizer: high-velocity droplets, micro-mist, drag, gravity,
+// turbulent diffusion, specular glints and gradual evaporation on a real canvas.
 (function(){
-  const screen=document.getElementById('introScreen');
-  const trigger=document.getElementById('introPerfume');
-  const burst=document.getElementById('scentBurst');
-  if(!screen||!trigger)return;
-  let started=false;
-  function releaseScent(){
-    if(started)return;started=true;
-    screen.classList.add('activated');
-    const smoke=document.createElement('span');smoke.className='scent-smoke';burst.appendChild(smoke);
-    for(let i=0;i<34;i++){
-      const p=document.createElement('i');p.className='scent-particle';
-      const angle=(Math.PI*2*i/34)+(Math.random()-.5)*.35;
-      const distance=100+Math.random()*Math.min(innerWidth,innerHeight)*.42;
-      p.style.setProperty('--dx',Math.cos(angle)*distance+'px');
-      p.style.setProperty('--dy',Math.sin(angle)*distance+'px');
-      p.style.setProperty('--size',(8+Math.random()*24)+'px');
-      p.style.setProperty('--blur',(2+Math.random()*7)+'px');
-      p.style.setProperty('--duration',(1.35+Math.random()*.65)+'s');
-      burst.appendChild(p);
-    }
-    window.setTimeout(()=>{
-      screen.classList.add('is-leaving');
-      document.body.classList.remove('intro-locked');
-      window.setTimeout(()=>screen.remove(),1250);
-    },2000);
-  }
-  trigger.addEventListener('click',releaseScent);
-  screen.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();releaseScent()}});
+ const screen=document.getElementById('introScreen');
+ const trigger=document.getElementById('introPerfume');
+ const canvas=document.getElementById('atomizerCanvas');
+ if(!screen||!trigger||!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:true});
+ let started=false,raf=0,particles=[],last=0,elapsed=0,emission=0,dpr=1;
+ function resize(){
+   dpr=Math.min(devicePixelRatio||1,2);
+   canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
+   canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+ }
+ addEventListener('resize',resize,{passive:true});resize();
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function emit(x,y){
+   // A short pressure pulse followed by a dense, tapered mist cloud.
+   const count=1050;
+   for(let i=0;i<count;i++){
+     const micro=Math.random()<.84;
+     const angle=rand(-.22,.22);
+     const speed=micro?rand(290,610):rand(390,780);
+     const r=micro?rand(.35,1.15):rand(1.1,2.25);
+     particles.push({
+       x:x+rand(-1.5,1.5),y:y+rand(-1.5,1.5),
+       vx:Math.cos(angle)*speed+rand(-22,22),
+       vy:Math.sin(angle)*speed+rand(-10,10),
+       r,life:rand(1.05,2.05),age:0,
+       drag:rand(.55,1.25),gravity:rand(35,115),
+       turbulence:rand(9,34),phase:rand(0,Math.PI*2),
+       alpha:micro?rand(.22,.66):rand(.5,.95),
+       hue:rand(35,45),shine:Math.random()<.17
+     });
+   }
+ }
+ function draw(now){
+   if(!last)last=now;
+   const dt=Math.min((now-last)/1000,.032);last=now;elapsed+=dt;
+   ctx.clearRect(0,0,innerWidth,innerHeight);
+   const wind=Math.sin(elapsed*2.3)*9;
+   for(let i=particles.length-1;i>=0;i--){
+     const p=particles[i];p.age+=dt;
+     if(p.age>=p.life){particles.splice(i,1);continue}
+     // Quadratic drag approximates rapid deceleration of fine droplets in air.
+     const damping=Math.exp(-p.drag*dt);
+     p.vx*=damping;p.vy*=damping;
+     const turbulence=Math.sin(elapsed*8+p.phase)*p.turbulence;
+     p.vx+=(wind+turbulence)*dt;
+     p.vy+=(p.gravity+Math.cos(elapsed*6+p.phase)*p.turbulence*.22)*dt;
+     p.x+=p.vx*dt;p.y+=p.vy*dt;
+     const t=p.age/p.life;
+     const fade=Math.min(1,p.age/.055)*Math.pow(1-t,1.35);
+     const alpha=p.alpha*fade;
+     if(alpha<=.004)continue;
+     // Soft aerosol halo.
+     const glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4.5);
+     glow.addColorStop(0,`rgba(255,247,224,${alpha*.38})`);
+     glow.addColorStop(.35,`rgba(255,218,157,${alpha*.18})`);
+     glow.addColorStop(1,'rgba(230,174,91,0)');
+     ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,p.r*4.5,0,Math.PI*2);ctx.fill();
+     // Bright droplet core and a tiny directional highlight.
+     ctx.fillStyle=`rgba(255,${p.shine?249:224},${p.shine?224:177},${alpha})`;
+     ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+     if(p.shine&&p.r>1.3){
+       ctx.strokeStyle=`rgba(255,255,245,${alpha*.72})`;ctx.lineWidth=.65;
+       ctx.beginPath();ctx.moveTo(p.x-p.r*1.4,p.y-p.r*.35);ctx.lineTo(p.x+p.r*1.4,p.y+p.r*.35);ctx.stroke();
+     }
+   }
+   if(elapsed<2.05||particles.length){raf=requestAnimationFrame(draw)}
+   else {ctx.clearRect(0,0,innerWidth,innerHeight)}
+ }
+ function release(){
+   if(started)return;started=true;screen.classList.add('activated');
+   const rect=trigger.getBoundingClientRect();
+   // The atomizer outlet is aligned to the top of the bottle neck in the supplied artwork.
+   const x=rect.left+rect.width*.50;
+   const y=rect.top+rect.height*.095;
+   emit(x,y);last=0;elapsed=0;raf=requestAnimationFrame(draw);
+   // Keep the bottle suspended while the mist disperses, then reveal the storefront.
+   setTimeout(()=>{
+     screen.classList.add('is-leaving');
+     document.body.classList.remove('intro-locked');
+     setTimeout(()=>screen.remove(),1250);
+   },2050);
+ }
+ trigger.addEventListener('click',release);
+ trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();release()}});
 })();
 
 // Fine top and side scroll indicators.
