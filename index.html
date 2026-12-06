@@ -85,9 +85,75 @@ footer{padding:65px clamp(20px,7vw,110px) 25px;background:#080705}.footer-main{d
 }
 @media(max-width:370px){.product-grid{grid-template-columns:1fr}.product-art{height:270px}.hero{min-height:810px}.hero-visual{height:300px}.hero-logo{width:245px;height:245px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Cinematic fragrance opening */
+body.intro-locked{overflow:hidden}
+.intro-screen{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at 50% 44%,#39250f 0%,#171006 36%,#080705 78%);display:grid;place-items:center;overflow:hidden;opacity:1;visibility:visible;transition:opacity 1.15s cubic-bezier(.2,.75,.2,1),visibility 1.15s}
+.intro-screen:before,.intro-screen:after{content:"";position:absolute;inset:5.5%;border:1px solid rgba(220,178,99,.22);pointer-events:none}
+.intro-screen:after{inset:7.1%;border-color:rgba(220,178,99,.09)}
+.intro-screen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.intro-grain{position:absolute;inset:0;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.intro-copy{position:absolute;top:10%;z-index:3;text-align:center;pointer-events:none}
+.intro-kicker{font:italic 11px 'Cormorant Garamond',serif;letter-spacing:.28em;color:#c9a15d}
+.intro-copy h1{font:700 clamp(2.2rem,5vw,4.3rem) var(--serif);color:#f4e6c8;margin:18px 0 4px}
+.intro-copy h1 em{font-style:normal;color:#e3bd75}
+.intro-copy p{color:#ad9872;font-size:.82rem;letter-spacing:.04em}
+.intro-perfume{position:relative;z-index:2;width:min(66vw,540px);height:min(66vw,540px);max-height:66vh;max-width:66vh;display:grid;place-items:center;border:0;background:transparent;padding:0;cursor:pointer;filter:drop-shadow(0 28px 35px #000b);animation:introFloat 4.8s ease-in-out infinite;transition:transform .75s cubic-bezier(.2,.75,.2,1),filter .75s}
+.intro-perfume img{width:100%;height:100%;object-fit:contain;position:relative;z-index:2;transition:transform .8s,filter .8s}
+.intro-perfume:hover{transform:scale(1.045)}
+.intro-halo{position:absolute;width:76%;aspect-ratio:1;border:1px solid rgba(226,184,104,.24);border-radius:50%;box-shadow:0 0 70px rgba(199,143,51,.17),inset 0 0 65px rgba(199,143,51,.1);animation:haloTurn 28s linear infinite}
+.intro-halo:before,.intro-halo:after{content:"";position:absolute;inset:22px;border:1px dashed rgba(226,184,104,.2);border-radius:50%}
+.intro-halo:after{inset:-18px;border-style:solid;border-color:transparent rgba(226,184,104,.2) transparent rgba(226,184,104,.12)}
+.intro-sparkle{position:absolute;z-index:3;color:#f6d995;text-shadow:0 0 18px #e5ad4f;animation:sparkle 2.7s ease-in-out infinite}
+.sparkle-one{top:13%;right:22%;font-size:23px}.sparkle-two{bottom:20%;left:18%;font-size:18px;animation-delay:.8s}.sparkle-three{top:42%;left:12%;font-size:13px;animation-delay:1.4s}
+.intro-bottom{position:absolute;bottom:7%;left:0;right:0;display:flex;justify-content:space-between;padding:0 10%;direction:ltr;color:#9d8150;font:italic 10px 'Cormorant Garamond',serif;letter-spacing:.22em}
+.intro-screen.activated .intro-perfume{animation:perfumeLift .85s forwards;filter:drop-shadow(0 0 45px rgba(255,202,110,.6))}
+.intro-screen.activated .intro-perfume img{filter:brightness(1.22) saturate(1.12)}
+.scent-burst{position:absolute;z-index:4;inset:0;pointer-events:none;opacity:0}
+.intro-screen.activated .scent-burst{opacity:1}
+.scent-particle{position:absolute;left:50%;top:50%;width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle,#fff6d8 0%,rgba(238,190,103,.65) 28%,transparent 72%);filter:blur(var(--blur));animation:scentDrift var(--duration) ease-out forwards;transform:translate(-50%,-50%)}
+.scent-smoke{position:absolute;left:50%;top:50%;width:clamp(90px,18vw,220px);height:clamp(180px,30vw,330px);border-radius:50%;background:radial-gradient(ellipse,rgba(255,230,183,.22),rgba(209,161,89,.1) 38%,transparent 72%);filter:blur(20px);animation:smokeRise 2s ease-out forwards}
+.scroll-progress{position:fixed;z-index:80;top:0;left:0;right:0;height:2px;background:rgba(212,169,92,.12);pointer-events:none}
+.scroll-progress span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#8c5d20,#f0d9a0,#bd8733);transform:scaleX(0);transform-origin:right;will-change:transform}
+.side-progress{position:fixed;z-index:79;left:clamp(12px,2.2vw,32px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;direction:ltr;pointer-events:none;opacity:.8}
+.side-progress-line{height:clamp(100px,22vh,190px);width:1px;background:rgba(211,169,91,.2);position:relative;overflow:hidden}
+.side-progress-line i{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(#f1d79c,#a9772e);transform:scaleY(0);transform-origin:top}
+.side-progress-label{font:italic 10px 'Cormorant Garamond',serif;color:#c7a365;letter-spacing:.12em}
+@keyframes introFloat{0%,100%{translate:0 0}50%{translate:0 -13px}}
+@keyframes haloTurn{to{transform:rotate(360deg)}}
+@keyframes sparkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}
+@keyframes perfumeLift{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-24px) scale(1.07)}100%{transform:translateY(-14px) scale(1.02)}}
+@keyframes scentDrift{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}12%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.5)}}
+@keyframes smokeRise{0%{opacity:0;transform:translate(-50%,-20%) scale(.4)}25%{opacity:.8}100%{opacity:0;transform:translate(-50%,-100%) scale(1.7)}}
+@media(max-width:650px){.intro-perfume{width:min(86vw,440px);height:min(86vw,440px);max-width:86vw;max-height:48vh}.intro-copy{top:12%}.intro-bottom{padding:0 8%;font-size:8px}.side-progress{left:7px;gap:6px}.side-progress-line{height:110px}}
+@media(prefers-reduced-motion:reduce){.intro-perfume,.intro-halo,.intro-sparkle{animation:none!important}}
+
 </style>
 </head>
-<body>
+<body class="intro-locked">
+<div class="intro-screen" id="introScreen" aria-label="مقدمة روضة العطور">
+  <div class="intro-grain"></div>
+  <div class="intro-frame"></div>
+  <div class="intro-copy">
+    <span class="intro-kicker">MAISON DE PARFUMS · EST. WITH PASSION</span>
+    <h1>لحظة من <em>الترف</em></h1>
+    <p>اضغط على العطر لتبدأ الحكاية</p>
+  </div>
+  <button class="intro-perfume" id="introPerfume" aria-label="اضغط لإطلاق العطر">
+    <span class="intro-halo"></span>
+    <img src="logo.png" alt="عطر روضة العطور">
+    <span class="intro-sparkle sparkle-one">✦</span>
+    <span class="intro-sparkle sparkle-two">✧</span>
+    <span class="intro-sparkle sparkle-three">✦</span>
+  </button>
+  <div class="intro-bottom"><span>ROWDAT ALOTOUR</span><span>TOUCH TO DISCOVER</span></div>
+  <div class="scent-burst" id="scentBurst" aria-hidden="true"></div>
+</div>
+<div class="scroll-progress" id="scrollProgress"><span id="scrollProgressFill"></span></div>
+<div class="side-progress" id="sideProgress" aria-hidden="true">
+  <span class="side-progress-line"><i id="sideProgressFill"></i></span>
+  <span class="side-progress-label" id="sideProgressLabel">01</span>
+</div>
 <div class="ambient"></div><div class="noise"></div><div class="cursor-glow" id="cursorGlow"></div>
 <header id="header">
   <a class="brand" href="#home"><img src="logo.png" alt="شعار روضة العطور"><span class="brand-name">روضة العطور<small>MAISON DE PARFUMS</small></span></a>
@@ -182,6 +248,57 @@ const cursor=$('#cursorGlow');addEventListener('pointermove',e=>{cursor.style.le
 const hero=$('#heroVisual');hero.addEventListener('pointermove',e=>{if(innerWidth<700)return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hero.querySelector('.hero-logo').style.transform=`translate(${x*12}px,${y*12}px) rotateY(${x*12}deg) rotateX(${-y*9}deg)`});
 hero.addEventListener('pointerleave',()=>hero.querySelector('.hero-logo').style.transform='');
 let revealObserver;function observeReveals(){if(!('IntersectionObserver'in window)){ $$('.reveal,.product-card').forEach(x=>x.classList.add('in','visible'));return}if(!revealObserver)revealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in','visible');revealObserver.unobserve(e.target)}}),{threshold:.12});$$('.reveal,.product-card').forEach(el=>{if(!el.classList.contains('in')&&!el.classList.contains('visible'))revealObserver.observe(el)})}
+
+// Luxury intro: fragrance release, two-second hover, then reveal the storefront.
+(function(){
+  const screen=document.getElementById('introScreen');
+  const trigger=document.getElementById('introPerfume');
+  const burst=document.getElementById('scentBurst');
+  if(!screen||!trigger)return;
+  let started=false;
+  function releaseScent(){
+    if(started)return;started=true;
+    screen.classList.add('activated');
+    const smoke=document.createElement('span');smoke.className='scent-smoke';burst.appendChild(smoke);
+    for(let i=0;i<34;i++){
+      const p=document.createElement('i');p.className='scent-particle';
+      const angle=(Math.PI*2*i/34)+(Math.random()-.5)*.35;
+      const distance=100+Math.random()*Math.min(innerWidth,innerHeight)*.42;
+      p.style.setProperty('--dx',Math.cos(angle)*distance+'px');
+      p.style.setProperty('--dy',Math.sin(angle)*distance+'px');
+      p.style.setProperty('--size',(8+Math.random()*24)+'px');
+      p.style.setProperty('--blur',(2+Math.random()*7)+'px');
+      p.style.setProperty('--duration',(1.35+Math.random()*.65)+'s');
+      burst.appendChild(p);
+    }
+    window.setTimeout(()=>{
+      screen.classList.add('is-leaving');
+      document.body.classList.remove('intro-locked');
+      window.setTimeout(()=>screen.remove(),1250);
+    },2000);
+  }
+  trigger.addEventListener('click',releaseScent);
+  screen.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();releaseScent()}});
+})();
+
+// Fine top and side scroll indicators.
+(function(){
+  const topFill=document.getElementById('scrollProgressFill');
+  const sideFill=document.getElementById('sideProgressFill');
+  const label=document.getElementById('sideProgressLabel');
+  let ticking=false;
+  function update(){
+    const max=document.documentElement.scrollHeight-innerHeight;
+    const progress=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+    if(topFill)topFill.style.transform=`scaleX(${progress})`;
+    if(sideFill)sideFill.style.transform=`scaleY(${progress})`;
+    if(label)label.textContent=String(Math.min(99,Math.floor(progress*100))).padStart(2,'0');
+    ticking=false;
+  }
+  addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(update);ticking=true}},{passive:true});
+  addEventListener('resize',update,{passive:true});update();
+})();
+
 observeReveals();init();
 </script>
 </body>
